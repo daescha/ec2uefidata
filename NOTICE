@@ -1,0 +1,3 @@
+uefi_v0_dict.bin is the zlib dictionary of the AWS v0 variable store format,
+taken from awslabs/python-uefivars (https://github.com/awslabs/python-uefivars),
+Copyright Amazon.com, Inc. or its affiliates, MIT License.
