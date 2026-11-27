@@ -11,7 +11,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/daescha/uefivars"
+	"github.com/daescha/ec2uefidata"
 )
 
 func FuzzUnmarshal(f *testing.F) {
@@ -19,8 +19,8 @@ func FuzzUnmarshal(f *testing.F) {
 	if err != nil {
 		f.Fatal(err)
 	}
-	for _, vars := range [][]uefivars.Var{store(), nil, {{Name: "x"}}} {
-		blob, err := uefivars.Marshal(vars)
+	for _, vars := range [][]ec2uefidata.Var{store(), nil, {{Name: "x"}}} {
+		blob, err := ec2uefidata.Marshal(vars)
 		if err != nil {
 			f.Fatal(err)
 		}
@@ -43,15 +43,15 @@ func FuzzUnmarshal(f *testing.F) {
 		hdr := binary.LittleEndian.AppendUint64(nil, 0x494645554e5a4d41)
 		hdr = binary.LittleEndian.AppendUint32(hdr, crc32.Update(0, crc32.MakeTable(crc32.Castagnoli), append(make([]byte, 4), z.Bytes()...)))
 		hdr = binary.LittleEndian.AppendUint32(hdr, 0)
-		vars, err := uefivars.Unmarshal(base64.StdEncoding.EncodeToString(append(hdr, z.Bytes()...)))
+		vars, err := ec2uefidata.Unmarshal(base64.StdEncoding.EncodeToString(append(hdr, z.Bytes()...)))
 		if err != nil {
 			return
 		}
-		blob, err := uefivars.Marshal(vars)
+		blob, err := ec2uefidata.Marshal(vars)
 		if err != nil {
 			t.Fatalf("Marshal(%+v): %v", vars, err)
 		}
-		got, err := uefivars.Unmarshal(blob)
+		got, err := ec2uefidata.Unmarshal(blob)
 		if err != nil {
 			t.Fatalf("Unmarshal(Marshal(%+v)): %v", vars, err)
 		}

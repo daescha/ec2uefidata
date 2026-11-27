@@ -1,5 +1,5 @@
-// Package uefivars encodes and decodes the AWS EC2 UEFI variable store used by register-image --uefi-data.
-package uefivars
+// Package ec2uefidata encodes and decodes the AWS EC2 UEFI variable store used by register-image --uefi-data.
+package ec2uefidata
 
 import (
 	"bytes"

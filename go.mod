@@ -1,3 +1,3 @@
-module github.com/daescha/uefivars
+module github.com/daescha/ec2uefidata
 
 go 1.26

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/daescha/uefivars"
+	"github.com/daescha/ec2uefidata"
 )
 
 var (
@@ -16,18 +16,18 @@ var (
 	dbDER  = []byte{0x30, 0x82, 0x03, 0x0c, 0x01, 0x02, 0x03, 0x04, 0x05}
 )
 
-func store() []uefivars.Var {
-	owner := uefivars.GUIDGlobal
-	return []uefivars.Var{
-		{Name: "PK", GUID: uefivars.GUIDGlobal, Data: uefivars.SignatureList(owner, pkDER)},
-		{Name: "KEK", GUID: uefivars.GUIDGlobal, Data: uefivars.SignatureList(owner, kekDER)},
-		{Name: "db", GUID: uefivars.GUIDSecurity, Data: uefivars.SignatureList(owner, dbDER)},
+func store() []ec2uefidata.Var {
+	owner := ec2uefidata.GUIDGlobal
+	return []ec2uefidata.Var{
+		{Name: "PK", GUID: ec2uefidata.GUIDGlobal, Data: ec2uefidata.SignatureList(owner, pkDER)},
+		{Name: "KEK", GUID: ec2uefidata.GUIDGlobal, Data: ec2uefidata.SignatureList(owner, kekDER)},
+		{Name: "db", GUID: ec2uefidata.GUIDSecurity, Data: ec2uefidata.SignatureList(owner, dbDER)},
 	}
 }
 
 func marshal(t *testing.T) []byte {
 	t.Helper()
-	blob, err := uefivars.Marshal(store())
+	blob, err := ec2uefidata.Marshal(store())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,7 +39,7 @@ func marshal(t *testing.T) []byte {
 }
 
 func TestSignatureList(t *testing.T) {
-	esl := uefivars.SignatureList(uefivars.GUIDGlobal, dbDER)
+	esl := ec2uefidata.SignatureList(ec2uefidata.GUIDGlobal, dbDER)
 	if len(esl) != 16+12+16+len(dbDER) {
 		t.Fatalf("len %d", len(esl))
 	}
@@ -59,13 +59,13 @@ func TestSignatureList(t *testing.T) {
 	if !reflect.DeepEqual(esl[44:], dbDER) {
 		t.Errorf("DER %x", esl[44:])
 	}
-	if two := uefivars.SignatureList(uefivars.GUIDGlobal, dbDER, dbDER); len(two) != 2*len(esl) {
+	if two := ec2uefidata.SignatureList(ec2uefidata.GUIDGlobal, dbDER, dbDER); len(two) != 2*len(esl) {
 		t.Errorf("two certificates: len %d", len(two))
 	}
 }
 
 func TestRoundTrip(t *testing.T) {
-	got, err := uefivars.Unmarshal(base64.StdEncoding.EncodeToString(marshal(t)))
+	got, err := ec2uefidata.Unmarshal(base64.StdEncoding.EncodeToString(marshal(t)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +95,7 @@ func TestUnmarshalRejects(t *testing.T) {
 		"not a store": {make([]byte, 32), "bad magic"},
 		"truncated":   {make([]byte, 8), "truncated"},
 	} {
-		_, err := uefivars.Unmarshal(base64.StdEncoding.EncodeToString(tc.raw))
+		_, err := ec2uefidata.Unmarshal(base64.StdEncoding.EncodeToString(tc.raw))
 		if err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s: error %v, want %q", name, err, tc.want)
 		}
