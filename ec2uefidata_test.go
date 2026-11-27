@@ -1,4 +1,4 @@
-package uefivars_test
+package ec2uefidata_test
 
 import (
 	"encoding/base64"
