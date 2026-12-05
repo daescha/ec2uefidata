@@ -25,19 +25,25 @@ const (
 )
 
 var (
-	GUIDGlobal   = [guidLen]byte{0x61, 0xdf, 0xe4, 0x8b, 0xca, 0x93, 0xd2, 0x11, 0xaa, 0x0d, 0x00, 0xe0, 0x98, 0x03, 0x2b, 0x8c}
+	// GUIDGlobal is the EFI global variable vendor GUID, owner of PK and KEK.
+	GUIDGlobal = [guidLen]byte{0x61, 0xdf, 0xe4, 0x8b, 0xca, 0x93, 0xd2, 0x11, 0xaa, 0x0d, 0x00, 0xe0, 0x98, 0x03, 0x2b, 0x8c}
+	// GUIDSecurity is the EFI image security database GUID, owner of db and dbx.
 	GUIDSecurity = [guidLen]byte{0xcb, 0xb2, 0x19, 0xd7, 0x3a, 0x3d, 0x96, 0x45, 0xa3, 0xbc, 0xda, 0xd0, 0x0e, 0x67, 0x65, 0x6f}
 	guidCertX509 = [guidLen]byte{0xa1, 0x59, 0xc0, 0xa5, 0xe4, 0x94, 0xa7, 0x4a, 0x87, 0xb5, 0xab, 0x15, 0x5c, 0x2b, 0xf0, 0x72}
 
 	castagnoli = crc32.MakeTable(crc32.Castagnoli)
 )
 
+// Var is one UEFI variable; Marshal sets the attributes to NV, BS, RT and time-based authenticated write.
 type Var struct {
+	// Name is the variable name, such as PK or db, stored as its raw string bytes.
 	Name string
 	GUID [guidLen]byte
+	// Data is the variable value, such as the output of SignatureList.
 	Data []byte
 }
 
+// SignatureList returns an EFI_SIGNATURE_LIST per DER certificate in ders, each with owner as its signature owner.
 func SignatureList(owner [guidLen]byte, ders ...[]byte) []byte {
 	var out bytes.Buffer
 	for _, der := range ders {
@@ -57,6 +63,7 @@ func writeData(buf *bytes.Buffer, data []byte) {
 	buf.Write(data)
 }
 
+// Marshal encodes vars as the base64 variable store blob that register-image --uefi-data accepts.
 func Marshal(vars []Var) (string, error) {
 	var raw bytes.Buffer
 	_ = binary.Write(&raw, binary.LittleEndian, uint64(len(vars)))
@@ -89,6 +96,7 @@ func Marshal(vars []Var) (string, error) {
 	return base64.StdEncoding.EncodeToString(out.Bytes()), nil
 }
 
+// Unmarshal decodes a base64 variable store blob and checks its magic, CRC32C checksum and version.
 func Unmarshal(blob string) ([]Var, error) {
 	buf, err := base64.StdEncoding.DecodeString(blob)
 	if err != nil {
